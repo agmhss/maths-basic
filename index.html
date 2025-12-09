@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Class 6 Arithmetic Test — English / தமிழ்</title>
+  <style>
+    :root{
+      --bg:#f7f9ff;
+      --card:#ffffff;
+      --accent1:#6c5ce7;
+      --accent2:#00b894;
+      --accent3:#fd79a8;
+      --text:#2d3436;
+      --muted:#636e72;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, Arial, sans-serif;margin:0;background:linear-gradient(135deg,var(--bg) 0%, #fff 100%);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{width:100%;max-width:920px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:0 8px 20px rgba(17,24,39,0.08)}
+    h1{margin:0;font-size:18px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 8px 30px rgba(12,16,40,0.06)}
+
+    .controls{display:flex;gap:12px;align-items:center}
+    .lang-btn{padding:8px 12px;border-radius:10px;border:0;cursor:pointer;background:#f1f3f5}
+    .lang-btn.active{box-shadow:0 6px 18px rgba(108,92,231,0.18);background:linear-gradient(90deg,var(--accent1),var(--accent3));color:white}
+
+    .top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .meta{display:flex;gap:12px;align-items:center}
+    .timer{font-weight:700;font-size:18px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#ffeaa7,#fab1a0)}
+    .progress{height:12px;background:#f1f3f5;border-radius:10px;overflow:hidden;width:220px}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent1));width:0%}
+
+    .question-area{padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(108,92,231,0.04), rgba(0,184,148,0.02));margin-bottom:16px}
+    .q-text{font-size:20px;margin:0 0 8px 0}
+    .q-sub{color:var(--muted);font-size:13px;margin-bottom:8px}
+
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .opt{padding:12px;border-radius:10px;border:2px solid transparent;cursor:pointer;background:white;box-shadow:0 6px 18px rgba(12,16,40,0.04);display:flex;align-items:center;gap:10px}
+    .opt:hover{transform:translateY(-3px)}
+    .opt.selected{border-color:var(--accent1);box-shadow:0 12px 30px rgba(108,92,231,0.12)}
+
+    .controls-row{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:14px}
+    .btn{padding:10px 14px;border-radius:10px;border:0;cursor:pointer;background:var(--accent1);color:white;font-weight:600}
+    .btn.ghost{background:#f1f3f5;color:var(--text)}
+
+    .footer{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:12px}
+
+    .result{padding:18px;border-radius:12px;text-align:center}
+    .score{font-size:36px;font-weight:800}
+    .small{font-size:14px;color:var(--muted)}
+
+    @media (max-width:640px){
+      .options{grid-template-columns:1fr}
+      .brand h1{font-size:15px}
+      .timer{font-size:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="">
+      <div class="brand">
+        <div class="logo">M6</div>
+        <div>
+          <h1>Class 6 — Arithmetic Test</h1>
+          <p class="lead">10 MCQs • 60 seconds per question • English / தமிழ்</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="ta">தமிழ்</button>
+        <button id="downloadBtn" class="lang-btn">Download Results</button>
+      </div>
+    </header>
+
+    <main class="card">
+      <div class="top-row">
+        <div class="meta">
+          <div class="progress" title="Progress"><i id="progressBar"></i></div>
+          <div class="small" id="qCount">Question 1 of 10</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="timer" id="timer">60s</div>
+        </div>
+      </div>
+
+      <section class="question-area">
+        <p class="q-text" id="questionText">Loading question...</p>
+        <p class="q-sub" id="questionSub"></p>
+        <div class="options" id="options"></div>
+      </section>
+
+      <div class="controls-row">
+        <div>
+          <button id="prevBtn" class="btn ghost">Previous</button>
+          <button id="nextBtn" class="btn">Next</button>
+        </div>
+        <div class="footer">
+          <button id="submitBtn" class="btn">Submit Test</button>
+        </div>
+      </div>
+
+      <div id="resultArea" class="result" style="display:none;margin-top:14px"></div>
+    </main>
+  </div>
+
+  <script>
+    // --- Questions (bilingual) ---
+    const questions = [
+      {
+        id:1,
+        en:{q: 'What is 256 + 148?', opts: ['404','394','414','384']},
+        ta:{q: '256 + 148 = ?','opts':['404','394','414','384']},
+        answer:0
+      },
+      {
+        id:2,
+        en:{q: 'What is 72 ÷ 8?', opts: ['7','8','9','6']},
+        ta:{q: '72 ÷ 8 = ?','opts':['7','8','9','6']},
+        answer:2
+      },
+      {
+        id:3,
+        en:{q: 'If a = 12 and b = 3, what is a × b?', opts: ['36','15','9','45']},
+        ta:{q: 'a=12, b=3 என்றால் a × b = ?',opts:['36','15','9','45']},
+        answer:0
+      },
+      {
+        id:4,
+        en:{q: 'What is 15% of 200?', opts: ['25','30','35','20']},
+        ta:{q: '200-இல் 15% என்ன?', opts:['25','30','35','20']},
+        answer:1
+      },
+      {
+        id:5,
+        en:{q: 'Simplify: 3/4 + 1/8', opts: ['7/8','1','5/8','3/8']},
+        ta:{q:'3/4 + 1/8 எளிமைப்படுத்தவும்', opts:['7/8','1','5/8','3/8']},
+        answer:0
+      },
+      {
+        id:6,
+        en:{q: 'What is 1000 − 457?', opts: ['543','553','633','523']},
+        ta:{q: '1000 − 457 = ?', opts:['543','553','633','523']},
+        answer:0
+      },
+      {
+        id:7,
+        en:{q: 'What is the LCM of 6 and 8?', opts: ['24','48','12','14']},
+        ta:{q: '6 மற்றும் 8-இன் LCM என்ன?', opts:['24','48','12','14']},
+        answer:0
+      },
+      {
+        id:8,
+        en:{q: 'Find x: 5x = 45', opts: ['5','7','9','8']},
+        ta:{q: '5x = 45 என்றால் x = ?', opts:['5','7','9','8']},
+        answer:2
+      },
+      {
+        id:9,
+        en:{q: 'What is 7 × 12 − 10?', opts: ['74','74','74','74']},
+        ta:{q:'7 × 12 − 10 = ?', opts:['74','74','74','74']},
+        answer:0
+      },
+      {
+        id:10,
+        en:{q: 'A pencil costs ₹8. How many pencils can you buy with ₹64?', opts: ['6','7','8','9']},
+        ta:{q:'ஒரு பென்சில் ₹8. ₹64-ஆடு எத்தனை பென்சில்கள் வாங்கலாம்?', opts:['6','7','8','9']},
+        answer:2
+      }
+    ];
+
+    // State
+    let lang = 'en';
+    let cur = 0;
+    const perQuestionTime = 60; // seconds
+    let timeLeft = perQuestionTime;
+    let timerInterval = null;
+    const responses = new Array(questions.length).fill(null); // store selected index or null
+    const answeredTime = new Array(questions.length).fill(null); // store time used
+
+    // Elements
+    const langBtns = document.querySelectorAll('.lang-btn[data-lang]');
+    const questionText = document.getElementById('questionText');
+    const questionSub = document.getElementById('questionSub');
+    const optionsEl = document.getElementById('options');
+    const timerEl = document.getElementById('timer');
+    const progressBar = document.getElementById('progressBar');
+    const qCount = document.getElementById('qCount');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultArea = document.getElementById('resultArea');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // --- Functions ---
+    function startTimer(){
+      clearInterval(timerInterval);
+      timeLeft = perQuestionTime;
+      updateTimerDisplay();
+      timerInterval = setInterval(()=>{
+        timeLeft--;
+        updateTimerDisplay();
+        if(timeLeft<=0){
+          // time up for this question
+          clearInterval(timerInterval);
+          recordTimeForCurrent(perQuestionTime);
+          // move to next automatically
+          moveNext();
+        }
+      },1000);
+    }
+    function updateTimerDisplay(){
+      timerEl.textContent = timeLeft + 's';
+    }
+
+    function renderQuestion(){
+      const q = questions[cur];
+      qCount.textContent = (cur+1) + ' of ' + questions.length;
+      const content = q[lang];
+      questionText.textContent = content.q;
+      questionSub.textContent = '';
+      // options
+      optionsEl.innerHTML = '';
+      content.opts.forEach((optText, idx)=>{
+        const div = document.createElement('button');
+        div.className = 'opt';
+        div.type = 'button';
+        div.innerHTML = `<span>${String.fromCharCode(65+idx)}.</span><div style=\"flex:1;text-align:left\">${optText}</div>`;
+        if(responses[cur] === idx) div.classList.add('selected');
+        div.addEventListener('click', ()=>{
+          // select
+          responses[cur] = idx;
+          updateOptionSelection();
+        });
+        optionsEl.appendChild(div);
+      });
+
+      // progress
+      const pct = Math.round(((cur)/questions.length)*100);
+      progressBar.style.width = pct + '%';
+
+      // start timer
+      startTimer();
+      updateNav();
+    }
+
+    function updateOptionSelection(){
+      const opts = Array.from(optionsEl.children);
+      opts.forEach((el,i)=>{
+        if(responses[cur] === i) el.classList.add('selected'); else el.classList.remove('selected');
+      });
+    }
+
+    function updateNav(){
+      prevBtn.disabled = (cur===0);
+      nextBtn.disabled = (cur===questions.length-1);
+    }
+
+    function recordTimeForCurrent(used){
+      answeredTime[cur] = (answeredTime[cur] || 0) + used;
+    }
+
+    function moveNext(){
+      // record partial time: how much was used? used = perQuestionTime - timeLeft
+      const used = perQuestionTime - timeLeft;
+      recordTimeForCurrent(used);
+
+      if(cur < questions.length-1){
+        cur++;
+        renderQuestion();
+      } else {
+        // end
+        showResults();
+      }
+    }
+
+    function movePrev(){
+      // record used time for current when user moves back
+      const used = perQuestionTime - timeLeft;
+      recordTimeForCurrent(used);
+      if(cur>0){
+        cur--;
+        renderQuestion();
+      }
+    }
+
+    function showResults(){
+      clearInterval(timerInterval);
+      // compute score
+      let correct = 0;
+      questions.forEach((q,i)=>{
+        if(responses[i] === q.answer) correct++;
+      });
+      const pct = Math.round((correct/questions.length)*100);
+
+      resultArea.style.display='block';
+      resultArea.innerHTML = `<div class=\"score\">${correct} / ${questions.length}</div><div class=\"small\">Score: ${pct}%</div><div style=\"margin-top:10px\"><button id=\"retake\" class=\"btn\">Retake Test</button> <button id=\"viewDetails\" class=\"btn ghost\">View Details</button></div>`;
+
+      document.getElementById('retake').addEventListener('click', ()=>{ location.reload(); });
+      document.getElementById('viewDetails').addEventListener('click', ()=>{ showDetailModal(); });
+
+      // save to localStorage for download later
+      const resultObj = {
+        date: new Date().toISOString(),
+        language: lang,
+        score: {correct, total: questions.length, percent: pct},
+        responses: responses.map((r,i)=>({questionId: questions[i].id, selected: r, correct: questions[i].answer, question: questions[i][lang].q, options: questions[i][lang].opts, timeSpent: answeredTime[i] || 0}))
+      };
+      localStorage.setItem('lastTestResult', JSON.stringify(resultObj));
+    }
+
+    function showDetailModal(){
+      // simple details below results
+      const details = questions.map((q,i)=>{
+        const sel = responses[i];
+        const correct = q.answer;
+        return `<div style=\"text-align:left;padding:8px;border-top:1px solid #f1f3f5\"><strong>Q${i+1}.</strong> ${q[lang].q}<br>Selected: ${q[lang].opts[sel] || '—'} — Correct: ${q[lang].opts[correct]} <span class=\"small\">(time: ${answeredTime[i]||0}s)</span></div>`;
+      }).join('');
+      resultArea.insertAdjacentHTML('beforeend', `<div style=\"margin-top:10px;background:#fbfcff;padding:8px;border-radius:8px\">${details}</div>`);
+    }
+
+    // Language switch
+    langBtns.forEach(b=>b.addEventListener('click', ()=>{
+      langBtns.forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      lang = b.dataset.lang;
+      renderQuestion();
+    }));
+
+    // Nav
+    nextBtn.addEventListener('click', ()=>{
+      clearInterval(timerInterval);
+      moveNext();
+    });
+    prevBtn.addEventListener('click', ()=>{
+      clearInterval(timerInterval);
+      movePrev();
+    });
+
+    submitBtn.addEventListener('click', ()=>{
+      if(confirm(lang==='en'? 'Submit the test now?':'இப்போது தேர்வை சமர்ப்பிக்கவா?')){
+        showResults();
+      }
+    });
+
+    // download results
+    downloadBtn.addEventListener('click', ()=>{
+      const stored = localStorage.getItem('lastTestResult');
+      if(!stored){ alert(lang==='en'? 'No results to download yet. Complete a test first.':'எதுவும் பதிவேற்றத்தைக்காக இல்லை. முதலில் ஒரு தேர்வை முடிக்கவும்.'); return; }
+      const blob = new Blob([stored], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'class6_math_result.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Initialize
+    renderQuestion();
+
+    // Save time used before unloading
+    window.addEventListener('beforeunload', ()=>{
+      const used = perQuestionTime - timeLeft;
+      recordTimeForCurrent(used);
+      // persist partial state
+      localStorage.setItem('partialResponses', JSON.stringify({responses, answeredTime, cur, lang}));
+    });
+
+    // Try restore partial
+    (function tryRestore(){
+      try{
+        const p = JSON.parse(localStorage.getItem('partialResponses') || 'null');
+        if(p && p.responses){
+          for(let i=0;i<p.responses.length;i++) responses[i]=p.responses[i];
+          for(let i=0;i<p.answeredTime.length;i++) answeredTime[i]=p.answeredTime[i];
+          if(typeof p.cur==='number') cur=p.cur;
+          if(p.lang) lang=p.lang;
+          // update UI lang button active
+          langBtns.forEach(x=>{ x.classList.toggle('active', x.dataset.lang===lang); });
+          renderQuestion();
+        }
+      }catch(e){/* ignore */}
+    })();
+
+  </script>
+</body>
+</html>
